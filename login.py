@@ -1,11 +1,10 @@
-'''
+''''
 NEA Project - Tawfeeq Hussain
 Title: Stock Inventory tracker and automated restock
 '''
 import tkinter as tk
 import _sqlite3 as sql # Importing sqlite3 for database management
-
-from main_app import main
+# Login system first
 
 # Creating the Main window and it's label
 rootwin = tk.Tk()
@@ -144,7 +143,7 @@ def main(window):
     def fetch_products():
         cursor.execute('''
             SELECT Product.name, Category.category_name, Supplier.name, Product.quantity, Product.price
-            FROM Product
+            FROM Product    
             LEFT JOIN Category ON Product.category_id = Category.category_id
             LEFT JOIN Supplier ON Product.supplier_id = Supplier.supplier_id
         ''')
@@ -170,19 +169,6 @@ def main(window):
         window.destroy()
 
     window.protocol("WM_DELETE_WINDOW", on_close)
-
-
-# This is the main function that will be called after successful login
-
-
-
-
-
-
-
-
-
-
 
 
 # Running the main loop to keep the window open

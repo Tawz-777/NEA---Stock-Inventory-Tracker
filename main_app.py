@@ -3,58 +3,15 @@ import tkinter as tk
 from tkinter import ttk
 from unicodedata import name
 
-# Connect to the database
-conn = sqlite3.connect('inventory.db')
-cursor = conn.cursor()
-
-# Fetch product data
-def fetch_products():
-    cursor.execute('''
-        SELECT Product.name, Category.category_name, Supplier.name, Product.quantity, Product.price
-        FROM Product
-        LEFT JOIN Category ON Product.category_id = Category.category_id
-        LEFT JOIN Supplier ON Product.supplier_id = Supplier.supplier_id
-    ''')
-    return cursor.fetchall()
-
-# Create the main window
-root = tk.Tk()
-root.title("Inventory Dashboard")
-
-# Create a Treeview to display products
-tree = ttk.Treeview(root, columns=("Name", "Category", "Supplier", "Quantity", "Price"), show='headings')
-tree.heading("Name", text="Name")
-tree.heading("Category", text="Category")
-tree.heading("Supplier", text="Supplier")
-tree.heading("Quantity", text="Quantity")
-tree.heading("Price", text="Price")
-
-
-# Insert data into the Treeview
-for row in fetch_products():
-    tree.insert("", tk.END, values=row)
-
-tree.pack(fill=tk.BOTH, expand=True)
-
-# Run the app
-root.mainloop()
-
-# Close the database connection when done
-conn.close()
-
+# Main application window
 
 def main(window):
+
     # Clear existing widgets
     for widget in window.winfo_children():
         widget.destroy()
 
-    #set up main window
-    window.title("Stock Inventory Tracker")
-    window.configure(bg="lightblue")
-
-    tk.Label(window, text="Welcome to the Stock Inventory Tracker!", font=("Arial", 24), bg="lightblue").pack(pady=20)
-
-    # Connect to the database
+     # Connect to the database
     conn = sqlite3.connect('inventory.db')
     cursor = conn.cursor()
 
@@ -68,13 +25,40 @@ def main(window):
         ''')
         return cursor.fetchall()
     
-    # Create Treeview to display products
-    tree = ttk.Treeview(window, columns=("Name", "Category", "Supplier", "Quantity", "Price"), show='headings')
-    tree.heading("Name", text="Name")
-    tree.heading("Category", text="Category")
-    tree.heading("Supplier", text="Supplier")
-    tree.heading("Quantity", text="Quantity")
-    tree.heading("Price", text="Price")
+    #set up main window
+    window.title("Stock Inventory Tracker")
+    window.configure(bg="lightblue")
+
+    # Title label
+    title = tk.Label(window, text="Welcome to the Stock Inventory Tracker!", font=("Arial", 24), bg="lightblue")
+    title.pack(pady=10)
+
+    #Button Frame
+    button_frame = tk.Frame(window, bg="lightblue")
+    button_frame.pack(pady=10)
+
+    tk.Button(button_frame, text="Add Product", width=15).grid(row=0, column=0, padx=10)
+    tk.Button(button_frame, text="Edit Product", width=15).grid(row=0, column=1, padx=10)
+    tk.Button(button_frame, text="Delete Product", width=15).grid(row=0, column=2, padx=10)
+    tk.Button(button_frame, text="View Suppliers", width=15).grid(row=0, column=3, padx=10)
+    tk.Button(button_frame, text="Transactions", width=15).grid(row=0, column=4, padx=10)
+
+    # ---------------------------
+    # Table Frame
+    # ---------------------------
+    table_frame = tk.Frame(window)
+    table_frame.pack(pady=20)
+
+    columns = ("ID", "Name", "Category", "Qty", "Price", "Status")
+
+    tree = ttk.Treeview(table_frame, columns=columns, show="headings", height=10)
+
+    for col in columns:
+        tree.heading(col, text=col)
+        tree.column(col, width=120)
+
+    tree.pack()
+
 
     # Insert data into Treeview
     for row in fetch_products():
@@ -128,7 +112,7 @@ def main(window):
 
         # Submit button
         def submit_product():
-            name = name_entry.get()
+         name = name_entry.get()
         category_id = category_entry.get()
         supplier_id = supplier_entry.get()
         quantity = quantity_entry.get()
@@ -160,4 +144,4 @@ def main(window):
         conn.close()
         window.destroy()
 
-    window.protocol("WM_DELETE_WINDOW", on_close)    
+    window.protocol("WM_DELETE_WINDOW", on_close)
