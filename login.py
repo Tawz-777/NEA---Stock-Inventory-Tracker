@@ -4,7 +4,7 @@ Title: Stock Inventory tracker and automated restock
 '''
 import tkinter as tk
 import _sqlite3 as sql # Importing sqlite3 for database management
-# Login system first
+
 from main_app import main
 
 # Creating the Main window and it's label
