@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS Product (
 
 # Create Transaction table
 cursor.execute('''
-CREATE TABLE IF NOT EXISTS ProductTransaction (
+CREATE TABLE IF NOT EXISTS Transactions (
     transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
     product_id INTEGER,
     type TEXT CHECK(type IN ('IN', 'OUT')),
@@ -50,11 +50,15 @@ CREATE TABLE IF NOT EXISTS ProductTransaction (
 # Create Customer Table
 cursor.execute('''
 CREATE TABLE IF NOT EXISTS Customers (
-    customer_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT,
-    contact TEXT
+    transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER,
+    customer_id INTEGER,
+    type TEXT CHECK(type IN ('OUT')),
+    quantity INTEGER,
+    timestamp TEXT,
+    FOREIGN KEY (product_id) REFERENCES Product(product_id),
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
 )
-
 ''')
 
 conn.commit()
