@@ -1,7 +1,8 @@
-''''
-NEA Project - Tawfeeq Hussain
-Title: Stock Inventory tracker and automated restock
 '''
+NEA Project - Tawfeeq Hussain
+Title: Stock Inventory tracker 
+'''
+import main_app
 import tkinter as tk
 import _sqlite3 as sql # Importing sqlite3 for database management
 # Login system first
@@ -21,7 +22,7 @@ pass_entry = tk.Entry(rootwin, show="*")        #Making the pass show as ****
 pass_entry.place(x=300, y=200)
 
 
-# Creating the Login function
+# Creating the Login function   
 def login():
     print("Login function running!")
     status_label = tk.Label(rootwin, text="", fg="black")  # Resetting the status label
@@ -44,14 +45,18 @@ def login():
                     break
     except FileNotFoundError:
         #If the file is not found, skip this code and inform the user.
-        status_label.config(text="404 Error: USer data file not found", fg="red")
+        status_label.config(text="404 Error: User data file not found", fg="red")
         return
 
     if userfound:
-        status_label.config(text="Login Successful \n Welcome back!", fg="green")
-        main(rootwin)  # Call the main function to start the main application
+        rootwin.destroy()  # close login window FIRST
 
-        # Here you can add code to open the main application window or perform other actions after successful login
+        new_window = tk.Tk()
+        main_app.main(new_window)
+
+        # Clear the username and password fields after successful login
+        user_entry.delete(0, tk.END)
+        pass_entry.delete(0, tk.END)
     else:
         status_label.config(text="Login Failed! \n Try again", fg="orange")
 
@@ -121,54 +126,6 @@ def open_reg():
 tk.Button(rootwin, text="Login", command=login).place(x=340, y=250)
 tk.Button(rootwin, text=("Register here"), command=open_reg).place(x=322, y=320)
 
-
-import sqlite3
-from tkinter import ttk
-
-def main(window):
-    for widget in window.winfo_children():
-        widget.destroy()
-
-    window.title("Stock Inventory Tracker")
-    window.attributes("-fullscreen", True)
-    window.configure(bg="lightblue")
-
-    tk.Label(window, text="Welcome to the Stock Inventory Tracker!", font=("Arial", 24), bg="lightblue").pack(pady=20)
-
-    # Connect to the database
-    conn = sqlite3.connect('inventory.db')
-    cursor = conn.cursor()
-
-    # Fetch product data
-    def fetch_products():
-        cursor.execute('''
-            SELECT Product.name, Category.category_name, Supplier.name, Product.quantity, Product.price
-            FROM Product    
-            LEFT JOIN Category ON Product.category_id = Category.category_id
-            LEFT JOIN Supplier ON Product.supplier_id = Supplier.supplier_id
-        ''')
-        return cursor.fetchall()
-
-    # Create Treeview to display products
-    tree = ttk.Treeview(window, columns=("Name", "Category", "Supplier", "Quantity", "Price"), show='headings')
-    tree.heading("Name", text="Name")
-    tree.heading("Category", text="Category")
-    tree.heading("Supplier", text="Supplier")
-    tree.heading("Quantity", text="Quantity")
-    tree.heading("Price", text="Price")
-
-    # Insert data into Treeview
-    for row in fetch_products():
-        tree.insert("", tk.END, values=row)
-
-    tree.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
-
-    # Close connection when window is closed
-    def on_close():
-        conn.close()
-        window.destroy()
-
-    window.protocol("WM_DELETE_WINDOW", on_close)
 
 
 # Running the main loop to keep the window open
